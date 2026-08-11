@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Architect of Yourself</title>
+<meta name="description" content="Who are you becoming? A psychological experience in self-observation and deliberate action.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --void:#050505;
+  --ink:#101011;
+  --ink2:#17171a;
+  --paper:#f2efe6;
+  --paper2:#e9e4d6;
+  --paper-text:#181712;
+  --paper-dim:#6b6659;
+  --text:#e6e3db;
+  --text-dim:#8c887f;
+  --text-faint:#4d4a45;
+  --signal:#aab8ae;
+  --signal-line:rgba(170,184,174,0.35);
+  --signal-soft:rgba(170,184,174,0.1);
+  --warm:#c9a877;
+  --warm-line:rgba(201,168,119,0.4);
+  --warm-soft:rgba(201,168,119,0.12);
+  --line:rgba(230,227,219,0.09);
+  --line-strong:rgba(230,227,219,0.2);
+  --serif:'Newsreader', Georgia, serif;
+  --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, monospace;
+  --ease:cubic-bezier(.16,.8,.24,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+body{
+  background:var(--void);
+  color:var(--text);
+  font-family:var(--sans);
+  font-weight:300;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--signal-soft); color:var(--signal);}
+
+.container{max-width:740px; margin:0 auto; padding:0 28px;}
+.container.wide{max-width:900px;}
+
+section{
+  min-height:100vh;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:130px 0;
+  position:relative;
+}
+
+.eyebrow{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--signal); margin-bottom:30px; display:block;
+}
+.eyebrow.warm{color:var(--warm);}
+
+h1,h2,h3{font-family:var(--serif); font-weight:400; line-height:1.16; letter-spacing:-0.01em;}
+h2{font-size:clamp(27px,4.4vw,44px); margin-bottom:24px;}
+h3{font-size:clamp(19px,2.4vw,24px); font-weight:500;}
+
+p{font-size:16.5px; color:var(--text-dim); max-width:58ch;}
+.lede{
+  font-family:var(--serif); font-style:italic; font-weight:400;
+  font-size:clamp(19px,2.3vw,23px); color:var(--text); max-width:36ch; line-height:1.42;
+}
+.line{
+  font-family:var(--serif); font-style:italic; font-size:clamp(18px,2.6vw,24px);
+  color:var(--text); margin-bottom:14px; max-width:none;
+}
+.line.dim{color:var(--text-dim); font-style:normal; font-family:var(--sans); font-size:15px;}
+
+.reveal{opacity:0; transform:translateY(22px); transition:opacity 1s var(--ease), transform 1s var(--ease);}
+.reveal.in{opacity:1; transform:translateY(0);}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1; transform:none; transition:none;}}
+
+/* -------- progress + sound -------- */
+#progress{position:fixed; top:0; left:0; height:2px; width:0%; background:var(--signal); z-index:999; transition:width .1s linear;}
+#sound-toggle{
+  position:fixed; bottom:22px; right:22px; z-index:999;
+  width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--line-strong); background:rgba(16,16,17,.7); backdrop-filter:blur(6px);
+  color:var(--text-dim); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:14px; transition:border-color .3s, color .3s;
+}
+#sound-toggle:hover, #sound-toggle:focus-visible{border-color:var(--signal); color:var(--signal);}
+#sound-toggle.playing{border-color:var(--signal-line); color:var(--signal);}
+
+/* -------- sound mixer panel -------- */
+#sound-panel{
+  position:fixed; bottom:76px; right:22px; z-index:999;
+  width:236px; padding:18px 18px 14px;
+  border:1px solid var(--line-strong); border-radius:8px;
+  background:rgba(12,12,13,.86); backdrop-filter:blur(10px);
+  opacity:0; transform:translateY(10px) scale(.98); pointer-events:none;
+  transition:opacity .35s var(--ease), transform .35s var(--ease);
+}
+#sound-panel.open{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+#sound-panel .sp-title{
+  font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--text-faint); margin-bottom:12px; display:block;
+}
+#sound-panel .sp-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+#sound-panel .sp-head .sp-title{margin-bottom:0;}
+#sound-panel .sp-close{
+  width:20px; height:20px; border-radius:50%; border:1px solid var(--line-strong); background:transparent;
+  color:var(--text-faint); cursor:pointer; font-family:var(--mono); font-size:11px; line-height:1;
+  display:flex; align-items:center; justify-content:center; padding:0; transition:border-color .25s, color .25s;
+}
+#sound-panel .sp-close:hover, #sound-panel .sp-close:focus-visible{border-color:var(--signal); color:var(--signal);}
+#sound-panel .sp-row{margin-bottom:11px;}
+#sound-panel .sp-row label{
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--sans); font-size:11.5px; color:var(--text-dim); margin-bottom:5px;
+}
+#sound-panel .sp-row input[type=range]{
+  width:100%; accent-color:var(--signal); height:14px;
+}
+#sound-panel .sp-state{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--text-faint); margin:2px 0 12px; opacity:.8;
+}
+#sound-panel .sp-toggles{display:flex; gap:8px; margin-top:4px;}
+#sound-panel .sp-btn{
+  flex:1; font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+  padding:8px 6px; border-radius:3px; border:1px solid var(--line-strong); background:transparent;
+  color:var(--text-dim); cursor:pointer; transition:border-color .25s, color .25s, background .25s;
+}
+#sound-panel .sp-btn:hover, #sound-panel .sp-btn:focus-visible{border-color:var(--signal); color:var(--signal);}
+#sound-panel .sp-btn.active{border-color:var(--warm-line); color:var(--warm); background:var(--warm-soft);}
+#sound-panel .sp-note{
+  font-family:var(--sans); font-size:10.5px; color:var(--text-faint); line-height:1.5; margin-top:10px;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--signal); outline-offset:3px;
+}
+
+/* ================ OPENING ================ */
+#opening{background:#000; align-items:center; text-align:center; min-height:100vh;}
+#point{
+  width:4px; height:4px; border-radius:50%; background:#fff; margin:0 auto 60px;
+  opacity:0; transition:opacity 2s ease, box-shadow 2s ease;
+}
+#point.show{opacity:1; box-shadow:0 0 24px 6px rgba(255,255,255,.5);}
+#opening .lines p{
+  font-family:var(--serif); font-style:italic; color:var(--text);
+  font-size:clamp(19px,3.2vw,28px); opacity:0; margin-bottom:16px; transition:opacity 1.6s ease;
+  max-width:520px; margin-left:auto; margin-right:auto;
+}
+#opening .lines p.show{opacity:1;}
+#opening .lines p.dim{color:var(--text-faint); font-family:var(--sans); font-style:normal; font-size:13px; letter-spacing:.05em;}
+#scroll-hint{
+  position:absolute; bottom:44px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; color:var(--text-faint);
+  text-transform:uppercase; opacity:0; transition:opacity 1.4s ease;
+}
+#scroll-hint.show{opacity:1;}
+#scroll-hint .chevron{display:block; margin-top:10px; animation:bob 2.4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+@media (prefers-reduced-motion:reduce){#scroll-hint .chevron{animation:none;}}
+
+/* ================ MIRROR component ================ */
+.mirror{
+  position:relative; border:1px solid var(--line-strong); border-radius:4px;
+  height:280px; margin:38px 0; overflow:hidden;
+  background:linear-gradient(155deg, var(--ink2) 0%, var(--void) 70%);
+}
+.mirror::before{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.035) 50%, transparent 60%);
+  pointer-events:none;
+}
+.mirror-word{
+  position:absolute; font-family:var(--serif); font-style:italic; color:var(--signal);
+  font-size:clamp(18px,3vw,26px); opacity:0; transition:opacity 1.4s ease, transform 1.4s ease;
+  transform:translateY(8px);
+}
+.mirror-word.show{opacity:.9; transform:translateY(0);}
+
+/* ================ mind-object triads (mirror-observe) ================ */
+.triad{margin-top:14px;}
+.triad .raw{font-family:var(--serif); font-style:italic; color:var(--text); font-size:18px;}
+.triad .tag{font-family:var(--mono); font-size:11px; color:var(--signal); text-transform:uppercase; letter-spacing:.1em; margin-top:6px; display:block;}
+.triad{border-left:1px solid var(--line); padding:16px 0 16px 22px; margin-bottom:4px;}
+.triad.keep{border-left-color:var(--warm-line);}
+.triad.keep .tag{color:var(--warm);}
+
+/* ================ space between (event/reaction) ================ */
+.gap-diagram{
+  display:flex; align-items:center; justify-content:space-between; margin:40px 0;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:30px 0;
+}
+.gap-diagram .node{font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim);}
+.gap-diagram .space{flex:1; text-align:center; color:var(--signal); font-family:var(--serif); font-style:italic; font-size:13px;}
+
+/* ================ silhouettes / audience ================ */
+.silhouette-wrap{
+  margin:40px 0; transition:transform 2.4s var(--ease), opacity 2.4s var(--ease);
+}
+.silhouette-wrap.pulled{transform:scale(.28); opacity:.2;}
+.silhouette-field{display:grid; grid-template-columns:repeat(14,1fr); gap:5px; height:110px; align-items:end;}
+.sil{background:var(--ink2); height:100%; border-radius:2px 2px 0 0;}
+
+/* ================ compare rows (awareness vs attack, identity, etc) ================ */
+.compare-row{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;}
+.compare-row .prompt{grid-column:1/-1; font-family:var(--serif); font-style:italic; color:var(--text); font-size:16px; margin-bottom:4px;}
+.compare-row .box{border:1px solid var(--line); padding:16px 18px; border-radius:2px; font-size:14px;}
+.compare-row .box.attack{color:var(--text-faint);}
+.compare-row .box.aware{border-color:var(--signal-line); background:var(--signal-soft); color:var(--text);}
+.compare-row .box .lbl{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.1em; display:block; margin-bottom:6px; color:var(--text-faint);}
+.compare-row .box.aware .lbl{color:var(--signal);}
+@media (max-width:600px){.compare-row{grid-template-columns:1fr;}}
+
+/* ================ identity trap ================ */
+.identity-stage{
+  height:120px; display:flex; align-items:center; justify-content:center; margin:30px 0;
+  border:1px solid var(--line); border-radius:2px; position:relative; overflow:hidden;
+}
+#identity-word{
+  font-family:var(--serif); font-size:clamp(26px,5vw,40px); color:var(--text-faint);
+  transition:opacity .25s ease;
+}
+.becoming-list{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;}
+.becoming-list span{
+  font-family:var(--serif); font-style:italic; font-size:14px; border:1px solid var(--signal-line);
+  color:var(--signal); padding:8px 14px; border-radius:20px;
+}
+
+/* ================ journal / truth room questions ================ */
+.q-block{border-left:1px solid var(--line); padding:20px 0 20px 24px; margin-bottom:6px;}
+.q-block h3{margin-bottom:10px; font-weight:400; font-style:italic; font-size:18px;}
+.q-block textarea{
+  width:100%; min-height:58px; resize:vertical; background:var(--ink); border:1px solid var(--line);
+  color:var(--text); font-family:var(--sans); font-size:14px; padding:12px 14px; border-radius:2px;
+}
+.q-block textarea::placeholder{color:var(--text-faint);}
+.privacy-note{
+  font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-top:34px;
+  border-top:1px solid var(--line); padding-top:16px; letter-spacing:.02em;
+}
+
+/* ================ control map ================ */
+.control-map{
+  display:flex; flex-direction:column; align-items:center; gap:24px; margin:44px 0;
+}
+.control-center{
+  border:1px solid var(--warm-line); background:var(--warm-soft); color:var(--warm);
+  font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+  padding:16px 26px; border-radius:40px;
+}
+.control-ring{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:520px;}
+.control-ring.inner button{border-color:var(--signal-line); color:var(--signal);}
+.control-ring.outer button{border-color:var(--line-strong); color:var(--text-faint);}
+.control-ring button{
+  font-family:var(--mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase;
+  background:transparent; border:1px solid var(--line); color:var(--text-dim);
+  padding:9px 14px; border-radius:20px; cursor:pointer; transition:background .2s, color .2s;
+}
+.control-ring button:hover, .control-ring button.active{background:rgba(255,255,255,.05);}
+#control-detail{
+  min-height:26px; font-family:var(--serif); font-style:italic; color:var(--text); font-size:15px;
+  text-align:center; max-width:44ch;
+}
+
+/* ================ fear engine ================ */
+.cycle{display:flex; flex-direction:column; gap:0; margin-top:30px;}
+.cycle-step{
+  display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px dashed var(--line);
+  font-family:var(--serif); font-size:15.5px; color:var(--text-dim);
+}
+.cycle-step .down{font-family:var(--mono); font-size:12px; color:var(--text-faint);}
+.cycle.broken .cycle-step{color:var(--signal);}
+.cycle.broken .cycle-step .down{color:var(--signal);}
+#break-cycle-btn{
+  margin-top:22px; background:transparent; border:1px solid var(--signal-line); color:var(--signal);
+  font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  padding:12px 18px; border-radius:2px; cursor:pointer; transition:background .3s;
+}
+#break-cycle-btn:hover{background:var(--signal-soft);}
+
+/* ================ chips (categories) ================ */
+.chip-row{display:flex; flex-wrap:wrap; gap:10px; margin:26px 0;}
+.chip{
+  font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.06em;
+  border:1px solid var(--line-strong); color:var(--text-dim); padding:10px 16px; border-radius:20px;
+  cursor:pointer; background:transparent; transition:border-color .2s, color .2s;
+}
+.chip.active{border-color:var(--signal); color:var(--signal); background:var(--signal-soft);}
+.smaller-input{
+  width:100%; background:var(--ink); border:1px solid var(--line); color:var(--text);
+  padding:14px 16px; font-family:var(--sans); font-size:14px; border-radius:2px; margin-top:8px;
+}
+.action-btn{
+  margin-top:18px; background:var(--signal); color:#0c0d0c; border:none; padding:13px 20px;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+  cursor:pointer; border-radius:2px;
+}
+#challenge-status{margin-top:16px; font-family:var(--serif); font-style:italic; color:var(--text-dim); font-size:15px; min-height:22px;}
+
+/* ================ evidence engine ================ */
+.evidence-form{display:flex; flex-direction:column; gap:10px; margin:30px 0 24px;}
+.evidence-form input, .evidence-form textarea{
+  width:100%; background:var(--ink); border:1px solid var(--line); color:var(--text);
+  padding:12px 14px; font-family:var(--sans); font-size:14px; border-radius:2px;
+}
+.evidence-form label{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); margin-bottom:-4px; display:block;}
+.evidence-list{display:flex; flex-direction:column; gap:0;}
+.evidence-card{border-bottom:1px solid var(--line); padding:16px 0;}
+.evidence-card .attempt{font-family:var(--serif); font-style:italic; color:var(--text); font-size:15px;}
+.evidence-card .meta{font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-top:6px;}
+.evidence-empty{color:var(--text-faint); font-style:italic; font-size:14px;}
+.unlocks{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px;}
+.unlocks span{
+  font-family:var(--mono); font-size:11px; letter-spacing:.06em; padding:8px 14px; border-radius:20px;
+  border:1px solid var(--line); color:var(--text-faint); text-transform:uppercase;
+}
+.unlocks span.on{border-color:var(--signal-line); color:var(--signal); background:var(--signal-soft);}
+
+/* ================ confidence lab ================ */
+.lab-sliders .meter-row{margin-bottom:20px;}
+.meter-row label{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); display:flex; justify-content:space-between; margin-bottom:8px;}
+.meter-row input[type=range]{width:100%; accent-color:var(--signal);}
+.quadrant{
+  position:relative; margin-top:34px; border:1px solid var(--line-strong); border-radius:2px;
+  height:280px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+}
+.quadrant .q{
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--text-faint); border:1px solid var(--line); padding:10px;
+}
+.quadrant .q.active{color:var(--signal); background:var(--signal-soft);}
+#lab-dot{
+  position:absolute; width:9px; height:9px; border-radius:50%; background:var(--warm);
+  box-shadow:0 0 10px 2px var(--warm-line); transition:left .3s ease, bottom .3s ease;
+}
+
+/* ================ ego collapse ================ */
+#monument{
+  display:flex; flex-direction:column-reverse; align-items:center; gap:4px; margin:44px 0; min-height:220px; justify-content:flex-end;
+}
+.brick{
+  font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  border:1px solid var(--line-strong); padding:11px 20px; color:var(--text-dim);
+  transition:transform .5s ease, opacity .5s ease;
+}
+.brick.crack{transform:translateX(6px) rotate(1deg); opacity:.3;}
+.brick.fallen{transform:translateY(60px) rotate(8deg); opacity:0;}
+#ego-final{opacity:0; transition:opacity 1.2s ease; margin-top:20px;}
+#ego-final.show{opacity:1;}
+
+/* ================ humility engine ================ */
+.humility-row{display:flex; flex-wrap:wrap; gap:14px; margin:34px 0; align-items:center;}
+.humility-row span{
+  font-family:var(--serif); font-style:italic; color:var(--text-faint); font-size:16px;
+  border:1px solid var(--line); padding:12px 18px; border-radius:2px;
+}
+.humility-row span.dominant{
+  color:var(--signal); border-color:var(--signal-line); background:var(--signal-soft);
+  font-size:clamp(20px,3vw,28px); padding:20px 26px;
+}
+
+/* ================ discipline lab ================ */
+.days-row{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:36px 0;}
+.day-card{border:1px solid var(--line); border-radius:2px; padding:20px 16px; text-align:center;}
+.day-card svg{width:34px; height:34px; margin-bottom:10px; opacity:.6;}
+.day-card .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint);}
+@media (max-width:600px){.days-row{grid-template-columns:1fr; gap:8px;}}
+
+/* ================ self promise ================ */
+.promise-box{margin-top:30px;}
+.promise-box input[type=text]{
+  width:100%; background:var(--ink); border:1px solid var(--line); color:var(--text);
+  padding:14px 16px; font-family:var(--serif); font-style:italic; font-size:16px; border-radius:2px;
+}
+#keep-btn{
+  margin-top:14px; background:transparent; border:1px solid var(--signal-line); color:var(--signal);
+  font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  padding:12px 18px; border-radius:2px; cursor:pointer;
+}
+#keep-btn.kept{background:var(--signal); color:#0c0d0c;}
+#promise-note{margin-top:16px; font-family:var(--serif); font-style:italic; font-size:14px; color:var(--text-dim);}
+.caveats{margin-top:26px; display:flex; flex-direction:column; gap:6px;}
+.caveats span{font-family:var(--serif); font-style:italic; font-size:14px; color:var(--text-faint);}
+
+/* ================ relationship strike ================ */
+.strike-line{font-family:var(--serif); font-style:italic; font-size:20px; color:var(--text-faint); text-decoration:line-through; text-decoration-color:var(--text-faint); margin-bottom:22px;}
+.relate-list{display:flex; flex-direction:column; gap:12px;}
+.relate-list p{font-family:var(--serif); font-style:italic; color:var(--text); font-size:16px;}
+
+/* ================ future self pairs ================ */
+.future-pair{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; align-items:center;}
+.future-pair .neg{color:var(--text-faint); text-decoration:line-through; text-decoration-color:var(--text-faint); font-family:var(--serif); font-style:italic; font-size:15px; text-align:right;}
+.future-pair .pos{color:var(--text); font-family:var(--serif); font-style:italic; font-size:15px;}
+@media (max-width:600px){.future-pair{grid-template-columns:1fr;} .future-pair .neg{text-align:left;}}
+
+/* ================ deepest question (full black) ================ */
+#deepest{background:#000; align-items:center; text-align:center;}
+#deepest .lines p{font-family:var(--serif); font-style:italic; font-size:clamp(19px,3.2vw,27px); color:var(--text); opacity:0; margin-bottom:16px; transition:opacity 1.6s ease; max-width:520px; margin-left:auto; margin-right:auto;}
+#deepest .lines p.show{opacity:1;}
+
+/* ================ time / mortality ================ */
+.years-grid{display:grid; grid-template-columns:repeat(15,1fr); gap:4px; margin:38px 0;}
+.year-dot{width:100%; aspect-ratio:1; border-radius:50%; background:var(--line-strong); transition:opacity 1.2s ease, background 1.2s ease;}
+.year-dot.past{background:var(--text-faint); opacity:.3;}
+.year-dot.now{background:var(--warm); box-shadow:0 0 8px 1px var(--warm-line);}
+
+/* ================ final calibration ================ */
+.bar-row{margin-bottom:26px;}
+.bar-row .bar-label{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; display:block;}
+.bar-track{height:10px; border-radius:6px; background:var(--ink2); overflow:hidden; border:1px solid var(--line);}
+.bar-fill{height:100%; background:var(--text-faint); width:96%; transition:width 2.2s var(--ease);}
+.bar-fill.settled{width:46%;}
+.bar-fill.confidence{background:var(--signal); width:96%;}
+.bar-fill.confidence.settled{width:54%;}
+
+/* ================ SECTION THEME PHASES ================ */
+.phase-void{background:var(--void);}
+.phase-structured{background:var(--ink); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.phase-light{background:var(--paper); color:var(--paper-text);}
+.phase-light .eyebrow{color:#8a6d3f;}
+.phase-light p{color:var(--paper-dim);}
+.phase-light .lede{color:var(--paper-text);}
+.phase-light .line{color:var(--paper-text);}
+.phase-light hr.rule{border-top:1px solid rgba(24,23,18,.14);}
+
+/* ================ last screen ================ */
+#last{background:#000; align-items:center; text-align:center;}
+#last .lines p{font-family:var(--serif); font-style:italic; font-size:clamp(15px,2vw,17px); color:var(--text-faint); opacity:0; margin-bottom:12px; transition:opacity 1.4s ease;}
+#last .lines p.show{opacity:1;}
+#last h2{margin-top:30px; opacity:0; transition:opacity 1.4s ease; font-size:clamp(24px,4vw,34px);}
+#last h2.show{opacity:1;}
+#last .sub{opacity:0; transition:opacity 1.4s ease; margin-top:12px;}
+#last .sub.show{opacity:1;}
+#begin-btn{
+  margin-top:36px; opacity:0; transition:opacity 1.4s ease;
+  background:var(--warm); color:#141209; border:none; padding:16px 34px;
+  font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+  cursor:pointer; border-radius:2px;
+}
+#begin-btn.show{opacity:1;}
+
+hr.rule{border:none; border-top:1px solid var(--line); margin:0;}
+footer{padding:50px 28px 90px; text-align:center; font-family:var(--mono); font-size:10.5px; color:var(--text-faint); letter-spacing:.05em;}
+
+/* ================ DASHBOARD ================ */
+#dashboard{
+  position:fixed; inset:0; background:var(--paper); color:var(--paper-text); z-index:1200;
+  display:none; overflow-y:auto; padding:60px 24px 80px;
+}
+#dashboard.open{display:block;}
+.dash-inner{max-width:560px; margin:0 auto;}
+.dash-inner .eyebrow{color:#8a6d3f;}
+.dash-inner h2{color:var(--paper-text); margin-bottom:8px;}
+.dash-inner > p{color:var(--paper-dim); margin-bottom:44px;}
+.dash-field{margin-bottom:30px;}
+.dash-field label{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a6d3f; display:block; margin-bottom:10px;}
+.dash-field textarea, .dash-field input[type=text]{
+  width:100%; background:#fff; border:1px solid rgba(24,23,18,.16); color:var(--paper-text);
+  padding:14px 16px; font-family:var(--serif); font-style:italic; font-size:16px; border-radius:2px; min-height:52px; resize:vertical;
+}
+.dash-field .hint{font-size:12.5px; color:var(--paper-dim); margin-top:6px; font-family:var(--sans);}
+#dash-save{
+  background:#181712; color:var(--paper); border:none; padding:14px 22px;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+  cursor:pointer; border-radius:2px;
+}
+#dash-saved-note{margin-top:14px; font-family:var(--mono); font-size:11px; color:#8a6d3f;}
+#dash-back{
+  display:inline-block; margin-top:50px; font-family:var(--mono); font-size:11px;
+  color:var(--paper-dim); letter-spacing:.06em; text-transform:uppercase; text-decoration:none;
+  border-bottom:1px solid rgba(24,23,18,.25); padding-bottom:2px; background:none; border-top:none; border-left:none; border-right:none; cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+<button id="sound-toggle" aria-pressed="false" aria-label="Toggle ambient sound" aria-expanded="false" aria-controls="sound-panel">♪</button>
+<div id="sound-panel" role="group" aria-label="Sound mixer">
+  <div class="sp-head">
+    <span class="sp-title">Sound</span>
+    <button class="sp-close" id="sp-close" type="button" aria-label="Hide sound sidebar">✕</button>
+  </div>
+  <div class="sp-state" id="sp-state" aria-hidden="true">—</div>
+  <div class="sp-row"><label for="sp-master"><span>Master</span><span id="sp-master-val">60</span></label><input type="range" id="sp-master" min="0" max="100" value="60"></div>
+  <div class="sp-row"><label for="sp-ambience"><span>Ambience</span><span id="sp-ambience-val">80</span></label><input type="range" id="sp-ambience" min="0" max="100" value="80"></div>
+  <div class="sp-row"><label for="sp-music"><span>Music</span><span id="sp-music-val">70</span></label><input type="range" id="sp-music" min="0" max="100" value="70"></div>
+  <div class="sp-row"><label for="sp-focus"><span>Focus Layer</span><span id="sp-focus-val">50</span></label><input type="range" id="sp-focus" min="0" max="100" value="50"></div>
+  <div class="sp-row"><label for="sp-voice"><span>Voice</span><span id="sp-voice-val">100</span></label><input type="range" id="sp-voice" min="0" max="100" value="100"></div>
+  <div class="sp-row"><label for="sp-sfx"><span>SFX</span><span id="sp-sfx-val">100</span></label><input type="range" id="sp-sfx" min="0" max="100" value="100"></div>
+  <div class="sp-toggles">
+    <button class="sp-btn" id="sp-focus-mode" type="button" aria-pressed="false">Focus Mode</button>
+    <button class="sp-btn" id="sp-mute" type="button" aria-pressed="false">Mute</button>
+  </div>
+  <p class="sp-note">Optional spatial focus layer — headphones recommended.</p>
+</div>
+
+<!-- ============ OPENING — THE INTERRUPTION ============ -->
+<section id="opening" aria-label="Opening">
+  <div id="point"></div>
+  <div class="lines" id="opening-lines">
+    <p data-line>Before you continue&hellip;</p>
+    <p data-line>Notice yourself.</p>
+    <p data-line class="dim">Your breathing.</p>
+    <p data-line class="dim">Your posture.</p>
+    <p data-line>What are you feeling right now?</p>
+    <p data-line>What did your mind do when I asked you that?</p>
+    <p data-line>You were not merely reading.</p>
+    <p data-line>You were observing yourself reading.</p>
+    <p data-line style="color:var(--signal);">Welcome.</p>
+  </div>
+  <div id="scroll-hint">Continue when ready<span class="chevron">↓</span></div>
+</section>
+
+<!-- ============ TITLE ============ -->
+<section class="phase-void" aria-label="Title">
+  <div class="container">
+    <span class="eyebrow reveal">The Architect of Yourself</span>
+    <h1 class="reveal" style="font-size:clamp(32px,6vw,58px); max-width:15ch;">Your life is being shaped by the person you repeatedly choose to be.</h1>
+    <p class="reveal" style="margin-top:22px;">This is a psychological laboratory built around one question. Not a personality test. Not a motivational speech. Not a substitute for the people in your life who can actually help you.</p>
+    <p class="lede reveal" style="margin-top:18px;">Who are you becoming?</p>
+  </div>
+</section>
+
+<!-- ============ THE FIRST MIRROR — OBSERVATION ============ -->
+<section class="phase-void" aria-label="The first mirror">
+  <div class="container">
+    <span class="eyebrow reveal">The First Mirror</span>
+    <h2 class="reveal">You experience all of these. But none of them is the whole of you.</h2>
+    <div class="mirror reveal" id="mirror-1" aria-hidden="true"></div>
+    <div class="triad reveal"><p class="raw">"I am not good enough."</p><span class="tag">That is a thought.</span></div>
+    <div class="triad reveal"><p class="raw">"Everyone is judging me."</p><span class="tag">That is an interpretation.</span></div>
+    <div class="triad reveal"><p class="raw">"I cannot do this."</p><span class="tag">That is a prediction.</span></div>
+    <div class="triad keep reveal"><p class="raw">"I am afraid."</p><span class="tag">That is an experience. Learn to notice the difference.</span></div>
+  </div>
+</section>
+
+<!-- ============ THE SPACE BETWEEN ============ -->
+<section class="phase-void" aria-label="The space between">
+  <div class="container">
+    <span class="eyebrow reveal">The Space Between</span>
+    <p class="line reveal">Something happens.</p>
+    <p class="line reveal">Your mind interprets it.</p>
+    <p class="line reveal">You experience an emotion.</p>
+    <p class="line reveal">You choose a response.</p>
+    <div class="gap-diagram reveal">
+      <span class="node">Event</span>
+      <span class="space">the space between —<br>where agency begins</span>
+      <span class="node">Reaction</span>
+    </div>
+    <p class="reveal">You cannot always choose what appears in your mind. But you can practice choosing what you do next.</p>
+  </div>
+</section>
+
+<!-- ============ INVISIBLE AUDIENCE ============ -->
+<section class="phase-void" aria-label="The invisible audience">
+  <div class="container">
+    <span class="eyebrow reveal">The Invisible Audience</span>
+    <p class="reveal">"What are they thinking? Do I look stupid? Did I say that incorrectly? Did they notice? Was that embarrassing?"</p>
+    <div class="silhouette-wrap reveal" id="sil-wrap">
+      <div class="silhouette-field" id="sil-field" aria-hidden="true"></div>
+    </div>
+    <p class="reveal">You have spent enormous amounts of mental energy imagining yourself through other people's eyes.</p>
+    <p class="lede reveal">Look through your own.</p>
+  </div>
+</section>
+
+<!-- ============ SELF-AWARENESS VS SELF-ATTACK ============ -->
+<section class="phase-structured" aria-label="Self-awareness vs self-attack">
+  <div class="container">
+    <span class="eyebrow reveal">Self-Awareness, Not Self-Attack</span>
+    <h2 class="reveal">Two different questions, after the same event.</h2>
+
+    <div class="compare-row reveal">
+      <p class="prompt">"I procrastinated."</p>
+      <div class="box aware"><span class="lbl">Self-awareness</span>What was I avoiding?</div>
+      <div class="box attack"><span class="lbl">Self-attack</span>I am useless.</div>
+    </div>
+    <div class="compare-row reveal">
+      <p class="prompt">"I made a mistake."</p>
+      <div class="box aware"><span class="lbl">Self-awareness</span>What caused it?</div>
+      <div class="box attack"><span class="lbl">Self-attack</span>I always ruin everything.</div>
+    </div>
+    <div class="compare-row reveal">
+      <p class="prompt">"I am behind."</p>
+      <div class="box aware"><span class="lbl">Self-awareness</span>What is the next useful step?</div>
+      <div class="box attack"><span class="lbl">Self-attack</span>Everyone is better than me.</div>
+    </div>
+    <p class="lede reveal" style="margin-top:14px;">Self-awareness asks: what happened? Self-attack asks: what is wrong with me? Choose accuracy.</p>
+  </div>
+</section>
+
+<!-- ============ THE IDENTITY TRAP ============ -->
+<section class="phase-structured" aria-label="The identity trap">
+  <div class="container">
+    <span class="eyebrow reveal">The Identity Trap</span>
+    <h2 class="reveal">I am&hellip;</h2>
+    <div class="identity-stage reveal"><span id="identity-word">smart</span></div>
+    <p class="reveal">You describe yourself as if you are finished. You are not. Use better language.</p>
+    <div class="becoming-list reveal">
+      <span>I did.</span><span>I learned.</span><span>I failed.</span><span>I improved.</span><span>I avoided.</span><span>I returned.</span><span>I am becoming.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE TRUTH ROOM ============ -->
+<section class="phase-structured" aria-label="The truth room">
+  <div class="container">
+    <span class="eyebrow reveal">The Truth Room</span>
+    <p class="reveal">This one may feel uncomfortable. That's not an accident — and nothing you write leaves this browser.</p>
+    <div style="margin-top:30px;">
+      <div class="q-block reveal"><h3>What do you already know you need to change?</h3><textarea placeholder="Optional." data-key="t1"></textarea></div>
+      <div class="q-block reveal"><h3>What have you been postponing?</h3><textarea placeholder="Optional." data-key="t2"></textarea></div>
+      <div class="q-block reveal"><h3>What excuse have you repeated so often it sounds like a fact?</h3><textarea placeholder="Optional." data-key="t3"></textarea></div>
+      <div class="q-block reveal"><h3>What are you blaming because accepting responsibility feels harder?</h3><textarea placeholder="Optional." data-key="t4"></textarea></div>
+      <div class="q-block reveal"><h3>What are you blaming yourself for that was never actually yours?</h3><textarea placeholder="Optional." data-key="t5"></textarea></div>
+    </div>
+    <p class="lede reveal" style="margin-top:20px;">Truth is not always punishment. Sometimes truth is the first form of freedom.</p>
+    <p class="privacy-note reveal">Everything you write here saves only in this browser, on this device. Nothing is sent anywhere — including to us.</p>
+  </div>
+</section>
+
+<!-- ============ THE CONTROL MAP ============ -->
+<section class="phase-structured" aria-label="The control map">
+  <div class="container wide">
+    <span class="eyebrow reveal">The Control Map</span>
+    <h2 class="reveal">Tap anything to see what it means.</h2>
+    <div class="control-map reveal">
+      <div class="control-ring outer" id="ring-outer">
+        <button type="button" data-detail="You can't dictate them. You can only decide how much you let them steer you.">Other people's opinions</button>
+        <button type="button" data-detail="It happened. It can inform you. It cannot be edited by wanting it to be different.">The past</button>
+        <button type="button" data-detail="Weather, traffic, timing, luck — plan for them, don't personalize them.">Random events</button>
+        <button type="button" data-detail="You can influence a relationship. You cannot operate someone else's mind.">Other people's choices</button>
+        <button type="button" data-detail="You can do everything right and still not get the result. That's not the same as failing.">Outcomes I can't guarantee</button>
+      </div>
+      <div class="control-center">My response</div>
+      <div class="control-ring inner" id="ring-inner">
+        <button type="button" data-detail="How much energy you actually put in — the one lever that's always yours.">My effort</button>
+        <button type="button" data-detail="What you choose to focus on shapes what you notice, remember, and feel.">My attention</button>
+        <button type="button" data-detail="The work you do before the moment that matters.">My preparation</button>
+        <button type="button" data-detail="What you repeatedly do without deciding to.">My habits</button>
+        <button type="button" data-detail="What you say, and how — one of the few things people experience directly.">My words</button>
+        <button type="button" data-detail="What you actually do, regardless of how you feel while doing it.">My actions</button>
+        <button type="button" data-detail="What you will and won't accept — and whether you say so.">My boundaries</button>
+        <button type="button" data-detail="Whether you extract something useful from what just happened.">My learning</button>
+      </div>
+      <p id="control-detail">Tap a word.</p>
+    </div>
+    <p class="lede reveal">Your power is not infinite. But it is not zero.</p>
+    <p class="reveal">Stop demanding control over the uncontrollable. And stop surrendering control over what is yours.</p>
+  </div>
+</section>
+
+<!-- ============ THE FEAR ENGINE ============ -->
+<section class="phase-structured" aria-label="The fear engine">
+  <div class="container">
+    <span class="eyebrow reveal">The Fear Engine</span>
+    <h2 class="reveal">This is how avoidance works.</h2>
+    <div class="cycle" id="fear-cycle">
+      <div class="cycle-step">Fear<span class="down">↓</span></div>
+      <div class="cycle-step" data-a="Avoidance" data-b="Small action">Avoidance<span class="down">↓</span></div>
+      <div class="cycle-step" data-a="Temporary relief" data-b="Experience">Temporary relief<span class="down">↓</span></div>
+      <div class="cycle-step" data-a="Less experience" data-b="Learning">Less experience<span class="down">↓</span></div>
+      <div class="cycle-step" data-a="Less confidence" data-b="Competence">Less confidence<span class="down">↓</span></div>
+      <div class="cycle-step" data-a="More fear" data-b="More self-trust">More fear<span class="down">↻</span></div>
+    </div>
+    <button id="break-cycle-btn" type="button">Break the cycle</button>
+    <p class="reveal" style="margin-top:22px;">You don't defeat fear by arguing with it forever. Sometimes you teach your nervous system through experience — not as a universal law, but as a pattern worth testing for yourself.</p>
+  </div>
+</section>
+
+<!-- ============ THE FIRST REAL CHALLENGE ============ -->
+<section class="phase-structured" aria-label="The first real challenge">
+  <div class="container">
+    <span class="eyebrow reveal">The First Real Challenge</span>
+    <h2 class="reveal">Choose one thing you have been avoiding.</h2>
+    <div class="chip-row reveal" id="challenge-chips">
+      <button class="chip" type="button">A conversation</button>
+      <button class="chip" type="button">A question</button>
+      <button class="chip" type="button">A task</button>
+      <button class="chip" type="button">A skill</button>
+      <button class="chip" type="button">A decision</button>
+      <button class="chip" type="button">An apology</button>
+      <button class="chip" type="button">A boundary</button>
+      <button class="chip" type="button">A beginning</button>
+    </div>
+    <p class="reveal">Now make it smaller. Not dramatic courage — successful agency.</p>
+    <input class="smaller-input reveal" id="smaller-input" type="text" placeholder="The smallest honest version of it…" maxlength="140">
+    <button class="action-btn reveal" id="challenge-btn" type="button">Do it</button>
+    <div id="challenge-status"></div>
+  </div>
+</section>
+
+<!-- ============ THE EVIDENCE ENGINE ============ -->
+<section class="phase-structured" aria-label="The evidence engine">
+  <div class="container">
+    <span class="eyebrow reveal">The Evidence Engine</span>
+    <h2 class="reveal">Not "why I am amazing." Things I have actually done.</h2>
+    <form class="evidence-form reveal" id="evidence-form">
+      <label for="ev-attempt">What I attempted</label>
+      <input type="text" id="ev-attempt" maxlength="120">
+      <label for="ev-happened">What happened</label>
+      <input type="text" id="ev-happened" maxlength="120">
+      <label for="ev-learned">What I learned</label>
+      <input type="text" id="ev-learned" maxlength="120">
+      <label for="ev-change">What I will change</label>
+      <input type="text" id="ev-change" maxlength="120">
+      <label for="ev-next">What I will try next</label>
+      <input type="text" id="ev-next" maxlength="120">
+      <button class="action-btn" type="submit">Add to evidence</button>
+    </form>
+    <div class="evidence-list reveal" id="evidence-list">
+      <p class="evidence-empty">No entries yet.</p>
+    </div>
+    <div class="unlocks reveal" id="unlocks">
+      <span data-n="1">I can learn.</span>
+      <span data-n="2">I can adapt.</span>
+      <span data-n="3">I can handle discomfort.</span>
+      <span data-n="4">I can try again.</span>
+      <span data-n="5">I can rely on myself.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE CONFIDENCE LAB ============ -->
+<section class="phase-structured" aria-label="The confidence lab">
+  <div class="container">
+    <span class="eyebrow reveal">The Confidence Lab</span>
+    <h2 class="reveal">Confidence ≈ evidence.</h2>
+    <div class="lab-sliders reveal">
+      <div class="meter-row"><label for="lab-cap"><span>Capability</span><span id="lab-cap-val">50</span></label><input type="range" id="lab-cap" min="0" max="100" value="50"></div>
+      <div class="meter-row"><label for="lab-conf"><span>Confidence</span><span id="lab-conf-val">50</span></label><input type="range" id="lab-conf" min="0" max="100" value="50"></div>
+    </div>
+    <div class="quadrant reveal">
+      <div class="q" id="q-lowlow">Low + Low<br>→ Learn.</div>
+      <div class="q" id="q-highlow">High cap. + Low conf.<br>→ Recognize your evidence.</div>
+      <div class="q" id="q-lowhigh">Low cap. + High conf.<br>→ Test your assumptions.</div>
+      <div class="q" id="q-highhigh">High + High<br>→ Remain curious.</div>
+      <div id="lab-dot"></div>
+    </div>
+    <p class="lede reveal" style="margin-top:22px;">Believe in yourself enough to act. Question yourself enough to learn.</p>
+  </div>
+</section>
+
+<!-- ============ THE EGO COLLAPSE ============ -->
+<section class="phase-void" aria-label="The ego collapse">
+  <div class="container" style="text-align:center;">
+    <span class="eyebrow reveal">The Ego Collapse</span>
+    <h2 class="reveal">ME.</h2>
+    <div id="monument">
+      <div class="brick">My talent</div>
+      <div class="brick">My intelligence</div>
+      <div class="brick">My success</div>
+      <div class="brick">My status</div>
+      <div class="brick">My image</div>
+    </div>
+    <div id="ego-final">
+      <p class="lede">Build confidence that does not require superiority.</p>
+      <p class="reveal in" style="margin:14px auto 0;">Someone else's excellence is not your humiliation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE HUMILITY ENGINE ============ -->
+<section class="phase-void" aria-label="The humility engine">
+  <div class="container">
+    <span class="eyebrow reveal">The Humility Engine</span>
+    <div class="humility-row reveal">
+      <span>"I know."</span>
+      <span>"I don't know."</span>
+      <span class="dominant">"I can find out."</span>
+    </div>
+    <p class="reveal">The intelligent person is not the one who always has an answer. It is the one who can accurately recognize the boundary of their own knowledge.</p>
+    <p class="lede reveal">Confidence should make you more willing to learn. Not less.</p>
+  </div>
+</section>
+
+<!-- ============ THE DISCIPLINE LAB ============ -->
+<section class="phase-void" aria-label="The discipline lab">
+  <div class="container">
+    <span class="eyebrow reveal">The Discipline Lab</span>
+    <h2 class="reveal">Your future is not built in dramatic moments. It is built in ordinary repetitions.</h2>
+    <div class="days-row reveal">
+      <div class="day-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="14" width="18" height="2"/><rect x="5" y="6" width="6" height="8"/><path d="M14 6h6v8h-6z"/></svg>
+        <div class="lbl">Day one</div>
+      </div>
+      <div class="day-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="14" width="18" height="2"/><rect x="5" y="6" width="6" height="8"/><path d="M14 6h6v8h-6z"/></svg>
+        <div class="lbl">Day two</div>
+      </div>
+      <div class="day-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="14" width="18" height="2"/><rect x="5" y="6" width="6" height="8"/><path d="M14 6h6v8h-6z"/></svg>
+        <div class="lbl">Day three</div>
+      </div>
+    </div>
+    <p class="lede reveal">What you repeatedly do becomes what you repeatedly can do. Make repetition your advantage.</p>
+  </div>
+</section>
+
+<!-- ============ THE SELF-PROMISE ============ -->
+<section class="phase-void" aria-label="The self-promise">
+  <div class="container">
+    <span class="eyebrow reveal">The Self-Promise</span>
+    <h2 class="reveal">What promise could you realistically keep today?</h2>
+    <div class="promise-box reveal">
+      <input type="text" id="promise-input" placeholder="One small, realistic promise…" maxlength="140">
+      <button id="keep-btn" type="button">Keep it</button>
+      <div id="promise-note"></div>
+    </div>
+    <div class="caveats reveal">
+      <span>Sometimes keeping a promise means resting.</span>
+      <span>Sometimes keeping a promise means stopping.</span>
+      <span>Sometimes keeping a promise means asking for help.</span>
+    </div>
+    <p class="reveal" style="margin-top:20px;">Self-trust grows when your actions become believable to you.</p>
+  </div>
+</section>
+
+<!-- ============ FAILURE ROOM — SECOND VISIT ============ -->
+<section class="phase-void" aria-label="Failure room, second visit">
+  <div class="container">
+    <span class="eyebrow reveal">The Failure Room — Return</span>
+    <p class="line reveal">What did failure teach you?</p>
+    <p class="line reveal">What did success teach you?</p>
+    <p class="line reveal">What did neither teach you?</p>
+    <p class="line reveal">What would you attempt if you knew you could recover?</p>
+    <p class="lede reveal" style="margin-top:10px;">Your goal is not to build a life without failure. Build a self capable of responding to failure.</p>
+  </div>
+</section>
+
+<!-- ============ RELATIONSHIP WITH OTHERS ============ -->
+<section class="phase-void" aria-label="The relationship with others">
+  <div class="container">
+    <span class="eyebrow reveal">The Relationship With Others</span>
+    <p class="strike-line reveal">"I don't need anyone."</p>
+    <div class="relate-list">
+      <p class="reveal">I do not need everyone's approval.</p>
+      <p class="reveal">I still need people.</p>
+      <p class="reveal">I can receive help without becoming helpless.</p>
+      <p class="reveal">I can love without losing myself.</p>
+      <p class="reveal">I can disagree without becoming hostile.</p>
+      <p class="reveal">I can listen without surrendering judgment.</p>
+      <p class="reveal">I can stand alone without believing I must always stand alone.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE FUTURE SELF ============ -->
+<section class="phase-void" aria-label="The future self">
+  <div class="container">
+    <span class="eyebrow reveal">The Future Self</span>
+    <h2 class="reveal">Ordinary. Older. Calmer. Still learning.</h2>
+    <div class="future-pair reveal"><span class="neg">They did not become fearless.</span><span class="pos">They became familiar with difficulty.</span></div>
+    <div class="future-pair reveal"><span class="neg">They did not become certain.</span><span class="pos">They became comfortable learning.</span></div>
+    <div class="future-pair reveal"><span class="neg">They did not become superior.</span><span class="pos">They became secure.</span></div>
+    <div class="future-pair reveal"><span class="neg">They did not eliminate mistakes.</span><span class="pos">They became better at recovering.</span></div>
+    <p class="lede reveal" style="margin-top:16px;">Your future self is not waiting somewhere. You are training them now.</p>
+  </div>
+</section>
+
+<!-- ============ THE DEEPEST QUESTION ============ -->
+<section id="deepest" aria-label="The deepest question">
+  <div class="lines" id="deepest-lines">
+    <p data-line>If nobody ever applauded&hellip;</p>
+    <p data-line>If nobody ever knew&hellip;</p>
+    <p data-line>If nobody ever compared you&hellip;</p>
+    <p data-line>What would still be worth doing?</p>
+    <p data-line style="color:var(--signal);">Build from there.</p>
+  </div>
+</section>
+
+<!-- ============ TIME / MORTALITY ============ -->
+<section class="phase-structured" aria-label="Time">
+  <div class="container wide">
+    <span class="eyebrow reveal">Time</span>
+    <p class="reveal">One point for each year of an average lifetime.</p>
+    <div class="years-grid reveal" id="years-grid" aria-hidden="true"></div>
+    <p class="reveal">You do not control how much time you have. But you influence what you repeatedly do with the time you have.</p>
+    <p class="lede reveal">Do not waste your life trying to look like you are living. Live.</p>
+  </div>
+</section>
+
+<!-- ============ FINAL CALIBRATION ============ -->
+<section class="phase-structured" aria-label="Final calibration">
+  <div class="container">
+    <span class="eyebrow reveal">The Final Calibration</span>
+    <h2 class="reveal">Too much doubt can paralyze. Too much certainty can blind.</h2>
+    <div class="reveal" id="calib-bars">
+      <div class="bar-row"><span class="bar-label">Self-doubt</span><div class="bar-track"><div class="bar-fill" id="bar-doubt"></div></div></div>
+      <div class="bar-row"><span class="bar-label">Self-confidence</span><div class="bar-track"><div class="bar-fill confidence" id="bar-conf"></div></div></div>
+    </div>
+    <p class="reveal">Keep the doubt that makes you examine yourself. Lose the doubt that makes you hate yourself.</p>
+    <p class="reveal">Keep the confidence that makes you act. Lose the confidence that makes you stop learning.</p>
+  </div>
+</section>
+
+<!-- ============ FINAL MIRROR ============ -->
+<section class="phase-structured" aria-label="Final mirror">
+  <div class="container">
+    <span class="eyebrow reveal">The Final Mirror</span>
+    <div class="mirror reveal" id="mirror-2" aria-hidden="true"></div>
+    <p class="reveal">You know yourself better.</p>
+    <p class="lede reveal">But not completely.</p>
+    <p class="reveal">Good. Leave room for discovery.</p>
+  </div>
+</section>
+
+<!-- ============ FINAL MESSAGE (light) ============ -->
+<section class="phase-light" aria-label="Final message">
+  <div class="container">
+    <span class="eyebrow reveal">Final Message</span>
+    <p class="line reveal">Do not become obsessed with becoming impressive.</p>
+    <p class="line reveal">Become useful. Become capable. Become honest.</p>
+    <p class="line reveal">Become disciplined without becoming cruel to yourself.</p>
+    <p class="line reveal">Become ambitious without becoming arrogant.</p>
+    <p class="line reveal">Become confident without becoming blind.</p>
+    <p class="line reveal">Become humble without becoming small.</p>
+    <p class="line reveal">Become independent without becoming isolated.</p>
+    <p class="line reveal">Become self-aware without becoming self-obsessed.</p>
+    <p class="line reveal">Strong enough to hear criticism. Wise enough to question praise.</p>
+    <p class="line reveal">Courageous enough to begin. Patient enough to improve.</p>
+    <p class="line reveal">Honest enough to admit when you are wrong. Strong enough to begin again.</p>
+    <hr class="rule reveal" style="margin:36px 0;">
+    <p class="line reveal">You will never control everything. You will never know everything.</p>
+    <p class="line reveal">You will never avoid every failure. You will never please everyone.</p>
+    <p class="line reveal">You will never become perfectly confident.</p>
+    <p class="lede reveal" style="margin-top:10px;">But you can become increasingly capable of meeting reality. That is confidence.</p>
+    <p class="line reveal" style="margin-top:10px;">Not the belief that nothing can break you. But the knowledge that you can learn how to rebuild.</p>
+  </div>
+</section>
+
+<!-- ============ LAST SCREEN ============ -->
+<section id="last" aria-label="Last screen">
+  <div class="lines" id="last-lines">
+    <p data-line>Who are you?</p>
+    <p data-line>Not your reputation.</p>
+    <p data-line>Not your grades.</p>
+    <p data-line>Not your failures.</p>
+    <p data-line>Not your achievements.</p>
+    <p data-line>Not your fears.</p>
+    <p data-line>Not your potential.</p>
+  </div>
+  <h2>You are also the person you repeatedly choose to become.</h2>
+  <p class="sub" style="font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim);">Become someone you can trust.</p>
+  <p class="sub" style="font-family:var(--serif); font-style:italic; color:var(--text-dim); font-size:15px; margin-top:4px;">Begin with one honest decision.</p>
+  <button id="begin-btn" type="button">Begin</button>
+</section>
+
+<footer>The Architect of Yourself</footer>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashboard" role="dialog" aria-label="Daily dashboard">
+  <div class="dash-inner">
+    <span class="eyebrow">Today</span>
+    <h2>Four things. Nothing else.</h2>
+    <p>This resets each day. It is not a record of who you are — only of what you're choosing today.</p>
+
+    <div class="dash-field">
+      <label for="d-promise">Today's promise</label>
+      <input type="text" id="d-promise" maxlength="140">
+      <div class="hint">One small, realistic thing you'll keep.</div>
+    </div>
+    <div class="dash-field">
+      <label for="d-practice">One thing to practice</label>
+      <input type="text" id="d-practice" maxlength="140">
+    </div>
+    <div class="dash-field">
+      <label for="d-face">One thing to face</label>
+      <input type="text" id="d-face" maxlength="140">
+    </div>
+    <div class="dash-field">
+      <label for="d-reflect">One thing to reflect on</label>
+      <textarea id="d-reflect" maxlength="400"></textarea>
+    </div>
+
+    <button id="dash-save" type="button">Save today</button>
+    <div id="dash-saved-note"></div>
+    <br>
+    <button id="dash-back" type="button">← Back to the experience</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- sequential line reveal helper ---------- */
+  function sequence(container, gap, startDelay){
+    var lines = container.querySelectorAll('[data-line]');
+    if(reduceMotion){ lines.forEach(function(l){l.classList.add('show');}); return; }
+    lines.forEach(function(l,i){
+      setTimeout(function(){ l.classList.add('show'); }, startDelay + i*gap);
+    });
+    return startDelay + lines.length*gap;
+  }
+
+  var point = document.getElementById('point');
+  setTimeout(function(){ point.classList.add('show'); }, reduceMotion ? 0 : 500);
+  var openingEnd = sequence(document.getElementById('opening-lines'), 1500, 1400);
+  var hint = document.getElementById('scroll-hint');
+  setTimeout(function(){ hint.classList.add('show'); }, (openingEnd || 800) + 600);
+
+  sequence(document.getElementById('deepest-lines'), 1900, 200);
+  sequence(document.getElementById('last-lines'), 1100, 200);
+  var lastH2 = document.querySelector('#last h2');
+  var lastSubs = document.querySelectorAll('#last .sub');
+  var beginBtn = document.getElementById('begin-btn');
+  var lastLineCount = document.querySelectorAll('#last-lines [data-line]').length;
+  var lastDelay = 200 + lastLineCount*1100 + 600;
+  setTimeout(function(){ lastH2.classList.add('show'); }, reduceMotion ? 0 : lastDelay);
+  lastSubs.forEach(function(s,i){ setTimeout(function(){ s.classList.add('show'); }, reduceMotion?0:(lastDelay + 900 + i*500)); });
+  setTimeout(function(){ beginBtn.classList.add('show'); }, reduceMotion?0:(lastDelay + 900 + lastSubs.length*500 + 400));
+  document.querySelectorAll('#last-lines [data-line]').forEach(function(l,i){
+    setTimeout(function(){ if(typeof SoundEngine!=='undefined') SoundEngine.finaleNote(i); }, reduceMotion?0:(200+i*1100));
+  });
+  setTimeout(function(){ if(typeof SoundEngine!=='undefined') SoundEngine.finaleChord(); }, reduceMotion?0:lastDelay);
+  setTimeout(function(){ if(typeof SoundEngine!=='undefined') SoundEngine.finaleTone(); }, reduceMotion?0:(lastDelay + 900 + lastSubs.length*500 + 400 + 4500));
+
+  /* ---------- progress ---------- */
+  var progress = document.getElementById('progress');
+  document.addEventListener('scroll', function(){
+    var h = document.documentElement;
+    progress.style.width = (h.scrollTop/(h.scrollHeight - h.clientHeight)*100) + '%';
+  }, {passive:true});
+
+  /* ---------- generic reveal ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  var NO_REPLAY_TAGS = {INPUT:1, TEXTAREA:1, SELECT:1, BUTTON:1, A:1};
+  if('IntersectionObserver' in window && !reduceMotion){
+    // Toggle the 'in' class as each element enters/leaves the viewport.
+    // This replays the animation whenever the visitor scrolls back to it,
+    // but only fires on an actual enter/exit crossing (never mid-view flicker).
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in'); }
+        else { entry.target.classList.remove('in'); }
+      });
+    }, {threshold:0.15, rootMargin:'0px 0px -8% 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+
+    // Click-to-replay: clicking a (currently visible) reveal element restarts
+    // its entrance animation once. Skipped on interactive controls so typing
+    // or clicking a button/link isn't interrupted by a re-animation.
+    revealEls.forEach(function(el){
+      if(NO_REPLAY_TAGS[el.tagName]) return;
+      el.addEventListener('click', function(){
+        if(!el.classList.contains('in')) return;
+        el.classList.remove('in');
+        void el.offsetWidth; // force reflow so the transition restarts
+        requestAnimationFrame(function(){ el.classList.add('in'); });
+      });
+    });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- mirror component ---------- */
+  var mirrorWords1 = ['Thought','Feeling','Memory','Impulse','Expectation','Fear','Desire','Judgment'];
+  var mirrorWords2 = ['What I think.','What I feel.','What I value.','What I do.','What I avoid.','What I am learning.','What I can change.','What I cannot control.'];
+  function runMirror(id, words){
+    var el = document.getElementById(id);
+    if(!el) return;
+    var positions = [
+      {top:'14%',left:'10%'},{top:'30%',left:'55%'},{top:'55%',left:'18%'},{top:'70%',left:'60%'},
+      {top:'20%',left:'70%'},{top:'62%',left:'40%'},{top:'40%',left:'8%'},{top:'80%',left:'30%'}
+    ];
+    var started = false;
+    function start(){
+      if(started) return; started = true;
+      words.forEach(function(w,i){
+        var span = document.createElement('div');
+        span.className = 'mirror-word';
+        span.textContent = w;
+        var pos = positions[i % positions.length];
+        span.style.top = pos.top; span.style.left = pos.left;
+        el.appendChild(span);
+        if(reduceMotion){ span.classList.add('show'); }
+        else {
+          setTimeout(function(){ span.classList.add('show'); }, i*450);
+          setTimeout(function(){ span.classList.remove('show'); }, i*450 + 2800);
+        }
+      });
+      if(!reduceMotion){
+        setInterval(function(){
+          el.querySelectorAll('.mirror-word').forEach(function(span,i){
+            setTimeout(function(){
+              span.classList.remove('show');
+              setTimeout(function(){ span.classList.add('show'); }, 200);
+            }, i*300);
+          });
+        }, words.length*450 + 3600);
+      }
+    }
+    var mio = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if(entry.isIntersecting){ start(); mio.disconnect(); } });
+    }, {threshold:0.3});
+    mio.observe(el);
+  }
+  runMirror('mirror-1', mirrorWords1);
+  runMirror('mirror-2', mirrorWords2);
+
+  /* ---------- silhouettes pull-back ---------- */
+  var silField = document.getElementById('sil-field');
+  for(var i=0;i<42;i++){
+    var d = document.createElement('div');
+    d.className = 'sil';
+    d.style.height = (30+Math.random()*70)+'%';
+    silField.appendChild(d);
+  }
+  var silWrap = document.getElementById('sil-wrap');
+  var swio = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        setTimeout(function(){ silWrap.classList.add('pulled'); }, reduceMotion?0:1600);
+        swio.disconnect();
+      }
+    });
+  }, {threshold:0.5});
+  swio.observe(silWrap);
+
+  /* ---------- identity trap word cycle ---------- */
+  var idWord = document.getElementById('identity-word');
+  var fixedTraits = ['smart','stupid','confident','awkward','successful','lazy','strong','weak','talented','ordinary'];
+  var idx = 0, idInterval;
+  var idio = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        idInterval = setInterval(function(){
+          idWord.style.opacity = 0;
+          setTimeout(function(){
+            idx = (idx+1) % fixedTraits.length;
+            idWord.textContent = fixedTraits[idx];
+            idWord.style.opacity = 1;
+          }, 250);
+        }, 550);
+        setTimeout(function(){
+          clearInterval(idInterval);
+          idWord.style.transition = 'opacity .6s ease';
+          idWord.style.opacity = 0;
+          setTimeout(function(){ idWord.textContent = '—'; idWord.style.opacity = .3; }, 650);
+        }, reduceMotion ? 0 : 4200);
+        idio.disconnect();
+      }
+    });
+  }, {threshold:0.5});
+  idio.observe(idWord.closest('.identity-stage'));
+
+  /* ---------- control map ---------- */
+  var detail = document.getElementById('control-detail');
+  document.querySelectorAll('.control-ring button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.control-ring button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      detail.textContent = btn.dataset.detail;
+    });
+  });
+
+  /* ---------- fear engine break cycle ---------- */
+  var cycle = document.getElementById('fear-cycle');
+  var breakBtn = document.getElementById('break-cycle-btn');
+  var broken = false;
+  breakBtn.addEventListener('click', function(){
+    broken = !broken;
+    cycle.classList.toggle('broken', broken);
+    cycle.querySelectorAll('.cycle-step[data-a]').forEach(function(step){
+      step.childNodes[0].textContent = broken ? step.dataset.b : step.dataset.a;
+    });
+    breakBtn.textContent = broken ? 'Return to the avoidance loop' : 'Break the cycle';
+  });
+
+  /* ---------- first challenge ---------- */
+  var chips = document.querySelectorAll('#challenge-chips .chip');
+  var chosenCategory = null;
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      chosenCategory = chip.textContent;
+    });
+  });
+  document.getElementById('challenge-btn').addEventListener('click', function(){
+    var val = document.getElementById('smaller-input').value.trim();
+    var status = document.getElementById('challenge-status');
+    if(!chosenCategory && !val){ status.textContent = 'Choose one, then make it smaller.'; return; }
+    status.textContent = 'Return when you have evidence.';
+    try{
+      var key = 'architect_challenge';
+      localStorage.setItem(key, JSON.stringify({cat:chosenCategory, action:val, ts:Date.now()}));
+    }catch(e){}
+  });
+
+  /* ---------- evidence engine ---------- */
+  var EV_KEY = 'architect_evidence';
+  function loadEv(){ try{ return JSON.parse(localStorage.getItem(EV_KEY)||'[]'); }catch(e){ return []; } }
+  function saveEv(items){ try{ localStorage.setItem(EV_KEY, JSON.stringify(items)); }catch(e){} }
+  function renderEv(){
+    var items = loadEv();
+    var list = document.getElementById('evidence-list');
+    list.innerHTML = '';
+    if(items.length === 0){
+      list.innerHTML = '<p class="evidence-empty">No entries yet.</p>';
+    } else {
+      items.slice().reverse().forEach(function(it){
+        var card = document.createElement('div');
+        card.className = 'evidence-card';
+        var attempt = document.createElement('div'); attempt.className = 'attempt'; attempt.textContent = it.attempt;
+        var meta = document.createElement('div'); meta.className = 'meta';
+        meta.textContent = 'Learned: ' + it.learned + ' — Next: ' + it.next;
+        card.appendChild(attempt); card.appendChild(meta);
+        list.appendChild(card);
+      });
+    }
+    document.querySelectorAll('#unlocks span').forEach(function(span){
+      span.classList.toggle('on', items.length >= parseInt(span.dataset.n,10));
+    });
+  }
+  renderEv();
+  document.getElementById('evidence-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var attempt = document.getElementById('ev-attempt').value.trim();
+    if(!attempt) return;
+    var entry = {
+      attempt: attempt,
+      happened: document.getElementById('ev-happened').value.trim(),
+      learned: document.getElementById('ev-learned').value.trim() || '—',
+      change: document.getElementById('ev-change').value.trim(),
+      next: document.getElementById('ev-next').value.trim() || '—'
+    };
+    var items = loadEv(); items.push(entry); saveEv(items);
+    ['ev-attempt','ev-happened','ev-learned','ev-change','ev-next'].forEach(function(id){ document.getElementById(id).value=''; });
+    renderEv();
+  });
+
+  /* ---------- confidence lab ---------- */
+  var capR = document.getElementById('lab-cap'), confR = document.getElementById('lab-conf');
+  var capVal = document.getElementById('lab-cap-val'), confVal = document.getElementById('lab-conf-val');
+  var dot = document.getElementById('lab-dot');
+  var quads = {
+    ll: document.getElementById('q-lowlow'), hl: document.getElementById('q-highlow'),
+    lh: document.getElementById('q-lowhigh'), hh: document.getElementById('q-highhigh')
+  };
+  function updateLab(){
+    var cap = parseInt(capR.value,10), conf = parseInt(confR.value,10);
+    capVal.textContent = cap; confVal.textContent = conf;
+    Object.keys(quads).forEach(function(k){ quads[k].classList.remove('active'); });
+    var capHigh = cap >= 50, confHigh = conf >= 50;
+    if(!capHigh && !confHigh) quads.ll.classList.add('active');
+    else if(capHigh && !confHigh) quads.hl.classList.add('active');
+    else if(!capHigh && confHigh) quads.lh.classList.add('active');
+    else quads.hh.classList.add('active');
+    dot.style.left = 'calc(' + cap + '% - 4px)';
+    dot.style.bottom = 'calc(' + conf + '% - 4px)';
+  }
+  capR.addEventListener('input', updateLab); confR.addEventListener('input', updateLab); updateLab();
+
+  /* ---------- ego collapse ---------- */
+  var monument = document.getElementById('monument');
+  var bricks = monument.querySelectorAll('.brick');
+  var egoFinal = document.getElementById('ego-final');
+  var egoIo = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        bricks.forEach(function(b,i){
+          setTimeout(function(){ b.classList.add('crack'); }, reduceMotion?0:600+i*450);
+          setTimeout(function(){ b.classList.add('fallen'); }, reduceMotion?0:600+i*450+900);
+        });
+        setTimeout(function(){ egoFinal.classList.add('show'); }, reduceMotion?0:600+bricks.length*450+1400);
+        egoIo.disconnect();
+      }
+    });
+  }, {threshold:0.5});
+  egoIo.observe(monument);
+
+  /* ---------- self-promise ---------- */
+  var promiseInput = document.getElementById('promise-input');
+  var keepBtn = document.getElementById('keep-btn');
+  var promiseNote = document.getElementById('promise-note');
+  var PROMISE_KEY = 'architect_promise_';
+  function todayKey(){ return new Date().toISOString().slice(0,10); }
+  try{
+    var savedPromise = localStorage.getItem(PROMISE_KEY + todayKey());
+    if(savedPromise){
+      var pd = JSON.parse(savedPromise);
+      promiseInput.value = pd.text || '';
+      if(pd.kept){ keepBtn.classList.add('kept'); promiseNote.textContent = 'Your mind noticed.'; }
+    }
+  }catch(e){}
+  keepBtn.addEventListener('click', function(){
+    var kept = keepBtn.classList.toggle('kept');
+    try{ localStorage.setItem(PROMISE_KEY + todayKey(), JSON.stringify({text: promiseInput.value, kept: kept})); }catch(e){}
+    promiseNote.textContent = kept ? 'Your mind noticed.' : '';
+  });
+  promiseInput.addEventListener('input', function(){
+    try{ localStorage.setItem(PROMISE_KEY + todayKey(), JSON.stringify({text: promiseInput.value, kept: keepBtn.classList.contains('kept')})); }catch(e){}
+  });
+
+  /* ---------- years grid ---------- */
+  var yearsGrid = document.getElementById('years-grid');
+  var totalYears = 90, nowYear = 30;
+  for(var y=0;y<totalYears;y++){
+    var dotEl = document.createElement('div');
+    dotEl.className = 'year-dot' + (y < nowYear ? ' past' : (y === nowYear ? ' now' : ''));
+    yearsGrid.appendChild(dotEl);
+  }
+
+  /* ---------- final calibration bars ---------- */
+  var calibWrap = document.getElementById('calib-bars');
+  var barDoubt = document.getElementById('bar-doubt'), barConf = document.getElementById('bar-conf');
+  var calIo = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        setTimeout(function(){ barDoubt.classList.add('settled'); barConf.classList.add('settled'); }, reduceMotion?0:1200);
+        calIo.disconnect();
+      }
+    });
+  }, {threshold:0.5});
+  calIo.observe(calibWrap);
+
+  /* ---------- begin -> dashboard ---------- */
+  var dashboard = document.getElementById('dashboard');
+  var DASH_KEY_PREFIX = 'architect_dash_';
+  function dashKey(){ return DASH_KEY_PREFIX + todayKey(); }
+  function loadDash(){
+    try{ return JSON.parse(localStorage.getItem(dashKey()) || '{}'); }catch(e){ return {}; }
+  }
+  beginBtn.addEventListener('click', function(){
+    var data = loadDash();
+    document.getElementById('d-promise').value = data.promise || promiseInput.value || '';
+    document.getElementById('d-practice').value = data.practice || '';
+    document.getElementById('d-face').value = data.face || '';
+    document.getElementById('d-reflect').value = data.reflect || '';
+    dashboard.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+  document.getElementById('dash-save').addEventListener('click', function(){
+    var data = {
+      promise: document.getElementById('d-promise').value,
+      practice: document.getElementById('d-practice').value,
+      face: document.getElementById('d-face').value,
+      reflect: document.getElementById('d-reflect').value
+    };
+    try{ localStorage.setItem(dashKey(), JSON.stringify(data)); }catch(e){}
+    document.getElementById('dash-saved-note').textContent = 'Saved for today.';
+  });
+  document.getElementById('dash-back').addEventListener('click', function(){
+    dashboard.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  /* ================================================================
+     AMBIENT AUDIO ENGINE — "Radiant Inner Focus"
+     A layered, evolving soundscape rather than a background track.
+     Nothing plays until the visitor turns it on. Every layer is an
+     independent gain that crossfades over long, smooth ramps as the
+     visitor moves through nine psychological states while scrolling.
+     ================================================================ */
+  var SoundEngine = (function(){
+    var STORAGE_KEY = 'architect_audio_mix_v2';
+    var mix = {master:.55, ambience:.8, music:.7, focus:.5, voice:1, sfx:1, muted:false, focusMode:false};
+    try{
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if(saved){ for(var k in saved){ if(mix.hasOwnProperty(k)) mix[k]=saved[k]; } }
+    }catch(e){}
+    function persist(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(mix)); }catch(e){} }
+
+    var ctx=null, master=null, buses={}, nodes={}, playing=false, loopsStarted=false;
+    var currentState=1, finaleStarted=false, finaleToneFired=false;
+
+    /* per-state target levels (0..1) for each layer */
+    var STATES = {
+      1:{air:.32, drone:.32, room:.5,  bowed:0,   piano:0,   glass:0,   pulse:0,   bright:0},
+      2:{air:.6,  drone:.52, room:.5,  bowed:0,   piano:.4,  glass:.15, pulse:0,   bright:.2},
+      3:{air:.42, drone:.68, room:.5,  bowed:.55, piano:.28, glass:.05, pulse:0,   bright:.1},
+      4:{air:.58, drone:.58, room:.5,  bowed:0,   piano:.4,  glass:.2,  pulse:.4,  bright:.3},
+      5:{air:.52, drone:.52, room:.5,  bowed:0,   piano:.35, glass:.2,  pulse:.55, bright:.35},
+      6:{air:.58, drone:.52, room:.5,  bowed:0,   piano:.5,  glass:.3,  pulse:.42, bright:.5},
+      7:{air:.68, drone:.58, room:.5,  bowed:0,   piano:.55, glass:.35, pulse:.32, bright:.85},
+      8:{air:.32, drone:.38, room:.55, bowed:.5,  piano:.22, glass:0,   pulse:0,   bright:.15},
+      9:{air:.52, drone:.48, room:.5,  bowed:.28, piano:.4,  glass:.2,  pulse:.22, bright:.5}
+    };
+    var STATE_NAMES = {1:'Arrival',2:'Awareness',3:'Confrontation',4:'Agency',5:'Action',6:'Evidence',7:'Confidence',8:'Humility',9:'Integration'};
+
+    function noiseBuffer(seconds){
+      var len = Math.floor(ctx.sampleRate*seconds);
+      var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for(var c=0;c<2;c++){ var d=buf.getChannelData(c); for(var i=0;i<len;i++){ d[i]=Math.random()*2-1; } }
+      return buf;
+    }
+    function ramp(param, value, seconds){
+      if(!ctx) return;
+      var now = ctx.currentTime;
+      try{
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(param.value, now);
+        param.linearRampToValueAtTime(value, now+Math.max(.05,seconds));
+      }catch(e){}
+    }
+
+    function build(){
+      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      buses.ambience = ctx.createGain(); buses.ambience.gain.value = mix.ambience; buses.ambience.connect(master);
+      buses.music = ctx.createGain(); buses.music.gain.value = mix.music; buses.music.connect(master);
+      buses.focus = ctx.createGain(); buses.focus.gain.value = mix.focusMode?mix.focus:0; buses.focus.connect(master);
+      buses.voice = ctx.createGain(); buses.voice.gain.value = mix.voice; buses.voice.connect(master);
+      buses.sfx = ctx.createGain(); buses.sfx.gain.value = mix.sfx; buses.sfx.connect(master);
+
+      /* air / atmospheric bed — filtered noise, slow wandering filter + slow pan */
+      var airSrc = ctx.createBufferSource(); airSrc.buffer = noiseBuffer(6); airSrc.loop = true;
+      var airFilter = ctx.createBiquadFilter(); airFilter.type='lowpass'; airFilter.frequency.value=700; airFilter.Q.value=.3;
+      var airLfo = ctx.createOscillator(); airLfo.frequency.value=.015;
+      var airLfoGain = ctx.createGain(); airLfoGain.gain.value=350;
+      airLfo.connect(airLfoGain); airLfoGain.connect(airFilter.frequency);
+      var airPan = ctx.createStereoPanner();
+      var panLfo = ctx.createOscillator(); panLfo.frequency.value=.02;
+      var panLfoGain = ctx.createGain(); panLfoGain.gain.value=.18;
+      panLfo.connect(panLfoGain); panLfoGain.connect(airPan.pan);
+      var airGain = ctx.createGain(); airGain.gain.value=0;
+      airSrc.connect(airFilter); airFilter.connect(airPan); airPan.connect(airGain); airGain.connect(buses.ambience);
+      airSrc.start(); airLfo.start(); panLfo.start();
+
+      /* deep warm drone */
+      var d1 = ctx.createOscillator(); d1.type='sine'; d1.frequency.value=63;
+      var d2 = ctx.createOscillator(); d2.type='triangle'; d2.frequency.value=94.5;
+      var droneFilter = ctx.createBiquadFilter(); droneFilter.type='lowpass'; droneFilter.frequency.value=260; droneFilter.Q.value=.2;
+      var droneLfo = ctx.createOscillator(); droneLfo.frequency.value=.028;
+      var droneLfoGain = ctx.createGain(); droneLfoGain.gain.value=70;
+      droneLfo.connect(droneLfoGain); droneLfoGain.connect(droneFilter.frequency);
+      var droneGain = ctx.createGain(); droneGain.gain.value=0;
+      d1.connect(droneFilter); d2.connect(droneFilter); droneFilter.connect(droneGain); droneGain.connect(buses.ambience);
+      d1.start(); d2.start(); droneLfo.start();
+
+      /* soft circular pulse — a gentle periodic nudge on the drone, never a beat */
+      var pulseLfo = ctx.createOscillator(); pulseLfo.frequency.value=.34;
+      var pulseDepth = ctx.createGain(); pulseDepth.gain.value=0;
+      pulseLfo.connect(pulseDepth); pulseDepth.connect(droneGain.gain); pulseLfo.start();
+
+      /* organic room tone — near-silent static bed so nothing feels sterile */
+      var roomSrc = ctx.createBufferSource(); roomSrc.buffer = noiseBuffer(5); roomSrc.loop=true;
+      var roomFilter = ctx.createBiquadFilter(); roomFilter.type='bandpass'; roomFilter.frequency.value=340; roomFilter.Q.value=.6;
+      var roomGain = ctx.createGain(); roomGain.gain.value=0;
+      roomSrc.connect(roomFilter); roomFilter.connect(roomGain); roomGain.connect(buses.ambience);
+      roomSrc.start();
+
+      /* soft bowed texture — one long evolving tone for the deeper sections */
+      var bow1 = ctx.createOscillator(); bow1.type='sawtooth'; bow1.frequency.value=110;
+      var bow2 = ctx.createOscillator(); bow2.type='sine'; bow2.frequency.value=110.6;
+      var bowFilter = ctx.createBiquadFilter(); bowFilter.type='lowpass'; bowFilter.frequency.value=520;
+      var bowGain = ctx.createGain(); bowGain.gain.value=0;
+      bow1.connect(bowFilter); bow2.connect(bowFilter); bowFilter.connect(bowGain); bowGain.connect(buses.music);
+      bow1.start(); bow2.start();
+
+      /* radiant synthesis — a soft sustained triad that brightens, never louder */
+      var synthGain = ctx.createGain(); synthGain.gain.value=0;
+      [196,246.94,392].forEach(function(f){
+        var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+        var og=ctx.createGain(); og.gain.value=.33;
+        o.connect(og); og.connect(synthGain); o.start();
+      });
+      synthGain.connect(buses.music);
+
+      /* shared long resonance for piano / glass events */
+      var resDelay = ctx.createDelay(2); resDelay.delayTime.value=.55;
+      var resFeedback = ctx.createGain(); resFeedback.gain.value=.32;
+      var resFilter = ctx.createBiquadFilter(); resFilter.type='lowpass'; resFilter.frequency.value=2200;
+      resDelay.connect(resFilter); resFilter.connect(resFeedback); resFeedback.connect(resDelay);
+      resDelay.connect(buses.music);
+
+      /* optional binaural focus layer — extremely quiet, headphone note in UI */
+      var fL=ctx.createOscillator(); fL.type='sine'; fL.frequency.value=136;
+      var fR=ctx.createOscillator(); fR.type='sine'; fR.frequency.value=142;
+      var fPanL=ctx.createStereoPanner(); fPanL.pan.value=-1;
+      var fPanR=ctx.createStereoPanner(); fPanR.pan.value=1;
+      var fGain=ctx.createGain(); fGain.gain.value=.05;
+      fL.connect(fPanL); fR.connect(fPanR); fPanL.connect(fGain); fPanR.connect(fGain); fGain.connect(buses.focus);
+      fL.start(); fR.start();
+
+      nodes = {airGain:airGain, droneGain:droneGain, pulseDepth:pulseDepth, roomGain:roomGain,
+               bowGain:bowGain, synthGain:synthGain, resDelay:resDelay};
+    }
+
+    function applyState(state, seconds){
+      var s = STATES[state]; if(!s || !nodes.airGain) return;
+      ramp(nodes.airGain.gain, s.air*.5, seconds);
+      ramp(nodes.droneGain.gain, s.drone*.5, seconds);
+      ramp(nodes.roomGain.gain, s.room*.06, seconds);
+      ramp(nodes.bowGain.gain, s.bowed*.22, seconds);
+      ramp(nodes.synthGain.gain, s.bright*.22, seconds);
+      ramp(nodes.pulseDepth.gain, s.pulse*.045, seconds);
+    }
+
+    function transitionTo(state){
+      if(state===currentState || !STATES[state]) return;
+      var jump = Math.abs(state-currentState);
+      var seconds = jump<=1 ? 20 : (jump<=2 ? 30 : 45); // psychological / chapter transitions
+      currentState = state;
+      applyState(state, seconds);
+      var label = document.getElementById('sp-state');
+      if(label){ label.textContent = 'State ' + ('0'+state).slice(-2) + ' — ' + STATE_NAMES[state]; }
+    }
+
+    /* felt piano — sparse notes, warmer intervals as the visitor progresses */
+    var tenseScale=[261.6,277.2,311.1,369.99,415.3];
+    var warmScale=[261.6,329.6,392.0,440.0,523.3,587.3];
+    function pianoLoop(){
+      var s = STATES[currentState], presence = s?s.piano:0;
+      if(playing && presence>0.03) playPianoNote(presence);
+      setTimeout(pianoLoop, 3500+Math.random()*7000);
+    }
+    function playPianoNote(presence){
+      if(!ctx) return;
+      var scale = currentState>=6 ? warmScale : (currentState<=1?tenseScale:(Math.random()<.5?tenseScale:warmScale));
+      var f = scale[Math.floor(Math.random()*scale.length)];
+      var now = ctx.currentTime;
+      var o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=f;
+      var o2=ctx.createOscillator(); o2.type='sine'; o2.frequency.value=f*2;
+      var g=ctx.createGain(); g.gain.setValueAtTime(0,now);
+      var vol=.05+presence*.09;
+      g.gain.linearRampToValueAtTime(vol, now+.03);
+      g.gain.exponentialRampToValueAtTime(.0008, now+4.2);
+      var g2=ctx.createGain(); g2.gain.value=.18;
+      o.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(buses.music); g.connect(nodes.resDelay);
+      o.start(now); o2.start(now); o.stop(now+4.4); o2.stop(now+4.4);
+    }
+
+    /* glass / crystal harmonics — very occasional, never constant */
+    function glassLoop(){
+      var s=STATES[currentState], presence=s?s.glass:0;
+      if(playing && presence>0.03) playGlassTone(presence);
+      setTimeout(glassLoop, 9000+Math.random()*10000);
+    }
+    function playGlassTone(presence){
+      if(!ctx) return;
+      var freqs=[1760,2093,2637,3136];
+      var f=freqs[Math.floor(Math.random()*freqs.length)];
+      var now=ctx.currentTime;
+      var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+      var g=ctx.createGain(); g.gain.setValueAtTime(0,now);
+      var vol=.015+presence*.03;
+      g.gain.linearRampToValueAtTime(vol, now+1.2);
+      g.gain.exponentialRampToValueAtTime(.0006, now+6);
+      o.connect(g); g.connect(buses.music);
+      o.start(now); o.stop(now+6.2);
+    }
+
+    /* reversed resonance — rises toward a point and cuts to silence right as
+       an important line lands */
+    function playReversedSwell(){
+      if(!ctx || !playing) return;
+      var now=ctx.currentTime;
+      var src=ctx.createBufferSource(); src.buffer=noiseBuffer(2);
+      var filt=ctx.createBiquadFilter(); filt.type='bandpass'; filt.Q.value=1.1;
+      filt.frequency.setValueAtTime(160,now);
+      filt.frequency.linearRampToValueAtTime(1100, now+1.5);
+      var g=ctx.createGain(); g.gain.setValueAtTime(.0001,now);
+      g.gain.exponentialRampToValueAtTime(.05, now+1.45);
+      g.gain.setValueAtTime(.05, now+1.48);
+      g.gain.exponentialRampToValueAtTime(.0001, now+1.6);
+      src.connect(filt); filt.connect(g); g.connect(buses.ambience);
+      src.start(now); src.stop(now+1.65);
+    }
+
+    /* the final ninety seconds — strip everything back to one warm tone */
+    function beginFinale(){
+      if(finaleStarted || !ctx) return;
+      finaleStarted = true;
+      ramp(nodes.pulseDepth.gain, 0, 10);
+      setTimeout(function(){ ramp(nodes.bowGain.gain, 0, 15); }, 8000);
+      setTimeout(function(){ ramp(nodes.airGain.gain, .1, 20); }, 20000);
+      setTimeout(function(){ ramp(nodes.synthGain.gain, .05, 20); ramp(nodes.roomGain.gain, .02, 20); }, 38000);
+      setTimeout(function(){ ramp(nodes.droneGain.gain, .12, 25); }, 55000);
+    }
+    function finaleNote(i){
+      if(!ctx || !playing) return;
+      var now=ctx.currentTime, f=warmScale[Math.min(i,warmScale.length-1)];
+      var o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=f;
+      var g=ctx.createGain(); g.gain.setValueAtTime(0,now);
+      g.gain.linearRampToValueAtTime(.09, now+.04);
+      g.gain.exponentialRampToValueAtTime(.001, now+5);
+      o.connect(g); g.connect(buses.music); g.connect(nodes.resDelay);
+      o.start(now); o.stop(now+5.2);
+    }
+    function finaleChord(){
+      if(!ctx || !playing) return;
+      var now=ctx.currentTime;
+      [261.6,329.6,392.0].forEach(function(f){
+        var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+        var g=ctx.createGain(); g.gain.setValueAtTime(0,now);
+        g.gain.linearRampToValueAtTime(.06, now+3);
+        g.gain.linearRampToValueAtTime(0, now+11);
+        o.connect(g); g.connect(buses.music);
+        o.start(now); o.stop(now+11.2);
+      });
+    }
+    function finaleTone(){
+      if(!ctx || !playing || finaleToneFired) return;
+      finaleToneFired = true;
+      var now=ctx.currentTime;
+      var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=1046.5;
+      var g=ctx.createGain(); g.gain.setValueAtTime(0,now);
+      g.gain.linearRampToValueAtTime(.035, now+1.5);
+      g.gain.exponentialRampToValueAtTime(.0005, now+7);
+      o.connect(g); g.connect(buses.music);
+      o.start(now); o.stop(now+7.2);
+    }
+
+    function start(){
+      if(!('AudioContext' in window || 'webkitAudioContext' in window)) return;
+      if(!ctx){ ctx = new (window.AudioContext||window.webkitAudioContext)(); build(); }
+      if(ctx.state==='suspended') ctx.resume();
+      playing = true;
+      ramp(master.gain, mix.muted?0:mix.master, 2.5);
+      applyState(currentState, 4);
+      if(!loopsStarted){ loopsStarted=true; pianoLoop(); glassLoop(); }
+    }
+    function stop(){ playing=false; if(master) ramp(master.gain, 0, 1.4); }
+    function setMix(key, val01){
+      mix[key]=val01;
+      if(key==='master'){ if(master && !mix.muted){ master.gain.linearRampToValueAtTime(val01, ctx.currentTime+.15); } }
+      else if(buses[key]){ buses[key].gain.linearRampToValueAtTime(key==='focus'?(mix.focusMode?val01:0):val01, ctx.currentTime+.15); }
+      persist();
+    }
+    function toggleMute(){
+      mix.muted = !mix.muted;
+      if(master) ramp(master.gain, mix.muted?0:mix.master, .8);
+      persist(); return mix.muted;
+    }
+    function toggleFocus(){
+      mix.focusMode = !mix.focusMode;
+      if(buses.focus) ramp(buses.focus.gain, mix.focusMode?mix.focus:0, 3);
+      persist(); return mix.focusMode;
+    }
+
+    return {
+      start:start, stop:stop, isPlaying:function(){ return playing; },
+      transitionTo:transitionTo, setMix:setMix, toggleMute:toggleMute, toggleFocus:toggleFocus,
+      getMix:function(){ return mix; }, playReversedSwell:playReversedSwell,
+      beginFinale:beginFinale, finaleNote:finaleNote, finaleChord:finaleChord, finaleTone:finaleTone
+    };
+  })();
+
+  /* ---------- sound UI: toggle, mixer panel, state machine, hooks ---------- */
+  (function(){
+    var soundBtn = document.getElementById('sound-toggle');
+    var panel = document.getElementById('sound-panel');
+    var mixNow = SoundEngine.getMix();
+    function pct(v){ return Math.round(v*100); }
+    var sliderIds = {master:'sp-master', ambience:'sp-ambience', music:'sp-music', focus:'sp-focus', voice:'sp-voice', sfx:'sp-sfx'};
+    Object.keys(sliderIds).forEach(function(key){
+      var input = document.getElementById(sliderIds[key]);
+      var val = document.getElementById(sliderIds[key]+'-val');
+      if(!input) return;
+      input.value = pct(mixNow[key]); val.textContent = pct(mixNow[key]);
+      input.addEventListener('input', function(){
+        val.textContent = input.value;
+        SoundEngine.setMix(key, parseInt(input.value,10)/100);
+      });
+    });
+    var muteBtn = document.getElementById('sp-mute');
+    var focusBtn = document.getElementById('sp-focus-mode');
+    muteBtn.classList.toggle('active', mixNow.muted);
+    muteBtn.setAttribute('aria-pressed', mixNow.muted?'true':'false');
+    focusBtn.classList.toggle('active', mixNow.focusMode);
+    focusBtn.setAttribute('aria-pressed', mixNow.focusMode?'true':'false');
+    muteBtn.addEventListener('click', function(){
+      var m = SoundEngine.toggleMute();
+      muteBtn.classList.toggle('active', m); muteBtn.setAttribute('aria-pressed', m?'true':'false');
+    });
+    focusBtn.addEventListener('click', function(){
+      var f = SoundEngine.toggleFocus();
+      focusBtn.classList.toggle('active', f); focusBtn.setAttribute('aria-pressed', f?'true':'false');
+    });
+    soundBtn.addEventListener('click', function(){
+      if(!SoundEngine.isPlaying()){
+        // off -> start playing, show the sidebar
+        soundBtn.setAttribute('aria-pressed','true');
+        soundBtn.setAttribute('aria-expanded','true');
+        soundBtn.textContent = '♫';
+        soundBtn.classList.add('playing');
+        panel.classList.add('open');
+        SoundEngine.start();
+      } else if(!panel.classList.contains('open')){
+        // playing but sidebar hidden -> just bring the sidebar back
+        soundBtn.setAttribute('aria-expanded','true');
+        panel.classList.add('open');
+      } else {
+        // playing with sidebar open -> stop entirely
+        soundBtn.setAttribute('aria-pressed','false');
+        soundBtn.setAttribute('aria-expanded','false');
+        soundBtn.textContent = '♪';
+        soundBtn.classList.remove('playing');
+        panel.classList.remove('open');
+        SoundEngine.stop();
+      }
+    });
+    document.getElementById('sp-close').addEventListener('click', function(){
+      // hides the sidebar only — sound keeps playing; click the sound
+      // button again to bring the mixer back
+      panel.classList.remove('open');
+      soundBtn.setAttribute('aria-expanded','false');
+    });
+
+    /* audio state machine — nine states mapped across the page's sections */
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section'));
+    var counts = [2,3,3,2,1,1,1,2,11]; // arrival, awareness, confrontation, agency, action, evidence, confidence, humility, integration
+    var sectionState = [];
+    counts.forEach(function(c,si){ for(var k=0;k<c;k++) sectionState.push(si+1); });
+    var ticking = false;
+    function activeSectionIndex(){
+      var vh = window.innerHeight, best=-1, bestOverlap=-1;
+      for(var i=0;i<sections.length;i++){
+        var r = sections[i].getBoundingClientRect();
+        var overlap = Math.min(r.bottom,vh) - Math.max(r.top,0);
+        if(overlap>bestOverlap){ bestOverlap=overlap; best=i; }
+      }
+      return best;
+    }
+    function onScrollState(){
+      ticking = false;
+      var idx = activeSectionIndex();
+      if(idx<0 || idx>=sectionState.length) return;
+      SoundEngine.transitionTo(sectionState[idx]);
+    }
+    document.addEventListener('scroll', function(){
+      if(!ticking){ ticking=true; requestAnimationFrame(onScrollState); }
+    }, {passive:true});
+    onScrollState();
+
+    /* reversed resonance on key single-line statements */
+    document.querySelectorAll('.lede').forEach(function(el){
+      var lio = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){ if(entry.isIntersecting){ SoundEngine.playReversedSwell(); } });
+      }, {threshold:0.4});
+      lio.observe(el);
+    });
+
+    /* the final ninety seconds, triggered once the closing message arrives */
+    var finalMsgSection = document.querySelector('section[aria-label="Final Message"]');
+    if(finalMsgSection){
+      var fio = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){ if(entry.isIntersecting){ SoundEngine.beginFinale(); fio.disconnect(); } });
+      }, {threshold:0.2});
+      fio.observe(finalMsgSection);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
